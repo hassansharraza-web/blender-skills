@@ -170,6 +170,7 @@ for name in ('COL_Cameras','COL_Lights','COL_Anatomy','COL_Set','COL_FX'):
     if name not in bpy.data.collections:
         bpy.data.collections.new(name)
 # save
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(os.path.abspath(bpy.data.filepath or '/tmp/scene.blend')),'warm_feet_sleep_explainer.blend') if bpy.data.filepath else '//warm_feet_sleep_explainer.blend')
+os.makedirs(OUT, exist_ok=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'warm_feet_sleep_explainer.blend'))
 # Execute the animation render when run headlessly from GitHub Actions or Blender MCP.
 bpy.ops.render.render(animation=True)
