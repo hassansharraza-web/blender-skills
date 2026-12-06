@@ -1,0 +1,58 @@
+name: Render warm-feet sleep explainer
+
+on:
+  workflow_dispatch:
+    inputs:
+      resolution:
+        description: 'Render width; height stays 16:9 vertical'
+        required: false
+        default: '540'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: examples/warm-feet-sleep-explainer
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install render dependencies
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg xz-utils fonts-dejavu
+
+      - name: Download Blender 4.4.3
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -L --retry 3 -o blender.tar.xz https://download.blender.org/release/Blender4.4/blender-4.4.3-linux-x64.tar.xz
+          tar -xf blender.tar.xz
+          echo "BLENDER_BIN=${{ runner.temp }}/blender-4.4.3-linux-x64/blender" >> "$GITHUB_ENV"
+
+      - name: Render procedural Blender scene
+        run: |
+          mkdir -p renders
+          BLENDER_RES_X='${{ inputs.resolution }}' BLENDER_RES_Y="$(( ${{ inputs.resolution }} * 16 / 9 ))" BLENDER_OUT='//renders' \
+            "$BLENDER_BIN" -b --python scene.py
+
+      - name: Encode MP4 with narration, music, and captions
+        run: |
+          ffmpeg -y -framerate 24 -i renders/frame_%04d.png \
+            -i audio/narration.wav -i audio/music.mp3 \
+            -filter_complex "[1:a]apad=pad_dur=2,atrim=0:37,volume=1.0[n];[2:a]atrim=0:37,volume=0.16,afade=t=out:st=35:d=2[m];[n][m]amix=inputs=2:duration=longest[a]" \
+            -map 0:v:0 -map '[a]' -vf "subtitles=captions.srt:force_style='FontName=DejaVu Sans,FontSize=20,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=1,Outline=2,Shadow=1,Alignment=2,MarginV=90'" \
+            -t 37 -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -movflags +faststart warm-feet-sleep-explainer.mp4
+
+      - name: Verify output
+        run: ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,avg_frame_rate -of json warm-feet-sleep-explainer.mp4
+
+      - name: Upload rendered MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: warm-feet-sleep-explainer
+          path: examples/warm-feet-sleep-explainer/warm-feet-sleep-explainer.mp4
+          if-no-files-found: error
