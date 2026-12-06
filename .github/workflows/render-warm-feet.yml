@@ -29,7 +29,18 @@ jobs:
       - name: Download Blender 4.4.3
         working-directory: ${{ runner.temp }}
         run: |
-          curl -L --retry 3 -o blender.tar.xz https://download.blender.org/release/Blender4.4/blender-4.4.3-linux-x64.tar.xz
+          url=https://download.blender.org/release/Blender4.4/blender-4.4.3-linux-x64.tar.xz
+          for attempt in 1 2 3 4 5; do
+            rm -f blender.tar.xz
+            curl -fL --retry 3 --retry-all-errors --retry-delay 5 --connect-timeout 30 -o blender.tar.xz "$url" || true
+            if test "$(stat -c%s blender.tar.xz 2>/dev/null || echo 0)" -gt 300000000 && tar -tf blender.tar.xz >/dev/null 2>&1; then
+              break
+            fi
+            echo "Invalid Blender archive on attempt $attempt; retrying"
+            sleep 10
+          done
+          test "$(stat -c%s blender.tar.xz)" -gt 300000000
+          tar -tf blender.tar.xz >/dev/null
           tar -xf blender.tar.xz
           echo "BLENDER_BIN=${{ runner.temp }}/blender-4.4.3-linux-x64/blender" >> "$GITHUB_ENV"
 
