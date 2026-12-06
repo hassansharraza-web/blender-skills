@@ -12,7 +12,9 @@ RES_Y = int(os.environ.get('BLENDER_RES_Y', '960'))
 def clear():
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.object.delete(use_global=False)
-    for datablocks in (bpy.data.materials, bpy.data.curves, bpy.data.meshes, bpy.data.cameras, bpy.data.lights):
+    # Materials are created before clear() is called; removing them here would
+    # invalidate the material references used by the scene builders below.
+    for datablocks in (bpy.data.curves, bpy.data.meshes, bpy.data.cameras, bpy.data.lights):
         for block in list(datablocks):
             if block.users == 0:
                 datablocks.remove(block)
