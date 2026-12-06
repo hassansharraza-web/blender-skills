@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install render dependencies
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg xz-utils fonts-dejavu
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg xz-utils fonts-dejavu libegl1 libgl1
 
       - name: Download Blender 4.4.3
         working-directory: ${{ runner.temp }}
