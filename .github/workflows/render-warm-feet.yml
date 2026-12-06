@@ -36,7 +36,7 @@ jobs:
       - name: Render procedural Blender scene
         run: |
           mkdir -p renders
-          BLENDER_RES_X='${{ inputs.resolution }}' BLENDER_RES_Y="$(( ${{ inputs.resolution }} * 16 / 9 ))" BLENDER_OUT='//renders' \
+          BLENDER_RES_X='${{ inputs.resolution }}' BLENDER_RES_Y="$(( ${{ inputs.resolution }} * 16 / 9 ))" BLENDER_OUT="$GITHUB_WORKSPACE/examples/warm-feet-sleep-explainer/renders" \
             "$BLENDER_BIN" -b --python scene.py
 
       - name: Encode MP4 with narration, music, and captions
