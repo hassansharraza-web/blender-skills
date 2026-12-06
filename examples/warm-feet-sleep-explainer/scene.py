@@ -155,6 +155,11 @@ for o in bpy.data.objects:
 scene.render.engine='BLENDER_EEVEE_NEXT'
 scene.render.resolution_x=RES_X; scene.render.resolution_y=RES_Y; scene.render.resolution_percentage=100
 scene.render.fps=FPS; scene.frame_start=1; scene.frame_end=END
+# Keep the headless CI render practical while retaining Eevee lighting and glow.
+try:
+    scene.eevee.taa_render_samples = 8
+except AttributeError:
+    pass
 scene.render.image_settings.file_format='PNG'; scene.render.filepath=os.path.join(OUT,'frame_')
 scene.render.film_transparent=False
 scene.render.image_settings.color_mode='RGBA'
