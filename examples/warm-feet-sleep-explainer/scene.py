@@ -157,7 +157,7 @@ scene.render.resolution_x=RES_X; scene.render.resolution_y=RES_Y; scene.render.r
 scene.render.fps=FPS; scene.frame_start=1; scene.frame_end=END
 # Keep the headless CI render practical while retaining Eevee lighting and glow.
 try:
-    scene.eevee.taa_render_samples = 8
+    scene.eevee.taa_render_samples = 2
 except AttributeError:
     pass
 scene.render.image_settings.file_format='PNG'; scene.render.filepath=os.path.join(OUT,'frame_')
